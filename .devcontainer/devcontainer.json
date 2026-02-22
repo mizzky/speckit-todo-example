@@ -1,0 +1,26 @@
+{
+  "name": "includespeckittest",
+  "image": "mcr.microsoft.com/devcontainers/go:1.25",
+"features": {
+    "ghcr.io/devcontainers/features/node:1": {
+        "version": "lts",
+        "globalModules": ["@github/speckit"]
+    },
+    "ghcr.io/devcontainers/features/python:1": {
+        "version": "3.12"
+    },
+    "ghcr.io/devcontainers-extra/features/uv:1": {}
+  },
+  "customizations": {
+    "vscode": {
+      "extensions": [
+        "GitHub.copilot",
+        "GitHub.copilot-chat",
+        "golang.go",
+        "bradlc.vscode-tailwindcss",
+        "mhutchie.git-graph"
+      ]
+    }
+  },
+  "postCreateCommand": "uv tool install specify-cli --from git+https://github.com/github/spec-kit.git && specify init --here --ai copilot --script sh"
+}
