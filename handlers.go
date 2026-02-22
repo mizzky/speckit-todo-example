@@ -8,7 +8,7 @@ import (
 	"strings"
 )
 
-func RegisterHandlers(mux *http.ServeMux, s *Store) {
+func RegisterHandlers(mux *http.ServeMux, s StoreInterface) {
 	mux.HandleFunc("/tasks", func(w http.ResponseWriter, r *http.Request) {
 		switch r.Method {
 		case http.MethodGet:
@@ -97,7 +97,7 @@ func RegisterHandlers(mux *http.ServeMux, s *Store) {
 	})
 }
 
-func handleListTasks(w http.ResponseWriter, r *http.Request, s *Store) {
+func handleListTasks(w http.ResponseWriter, r *http.Request, s StoreInterface) {
 	// optional filter: ?completed=true/false
 	q := r.URL.Query().Get("completed")
 	list := s.List()
@@ -118,7 +118,7 @@ func handleListTasks(w http.ResponseWriter, r *http.Request, s *Store) {
 	writeJSON(w, http.StatusOK, filtered)
 }
 
-func handleCreateTask(w http.ResponseWriter, r *http.Request, s *Store) {
+func handleCreateTask(w http.ResponseWriter, r *http.Request, s StoreInterface) {
 	body, err := io.ReadAll(r.Body)
 	if err != nil {
 		http.Error(w, "bad request", http.StatusBadRequest)

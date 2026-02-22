@@ -2,8 +2,10 @@ package main
 
 import (
 	"encoding/json"
+	"flag"
 	"log"
 	"net/http"
+	"os"
 	"time"
 )
 
@@ -17,9 +19,28 @@ type Task struct {
 }
 
 func main() {
-	s := NewStore()
+	var dataFile string
+	flag.StringVar(&dataFile, "data-file", "", "path to JSON data file for persistence")
+	flag.Parse()
+	if dataFile == "" {
+		dataFile = os.Getenv("TODO_DATA_FILE")
+	}
+
+	var store StoreInterface
+	if dataFile != "" {
+		fs, err := NewFileStore(dataFile)
+		if err != nil {
+			log.Fatalf("failed to open data file %s: %v", dataFile, err)
+		}
+		store = fs
+		log.Printf("using file store: %s", dataFile)
+	} else {
+		store = NewStore()
+		log.Printf("using in-memory store (no persistence)")
+	}
+
 	mux := http.NewServeMux()
-	RegisterHandlers(mux, s)
+	RegisterHandlers(mux, store)
 	mux.HandleFunc("/health", healthHandler)
 
 	addr := ":8080"
