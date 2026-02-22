@@ -1,1 +1,14 @@
+# go binaries
 todo
+bin/
+
+# Speckit local data
+.specify/
+
+# Dependency
+vandor/
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
