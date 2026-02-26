@@ -1,6 +1,7 @@
 # go binaries
 todo
 bin/
+dist/
 
 # Speckit local data
 .specify/
