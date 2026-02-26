@@ -26,8 +26,12 @@ func TestTUI_CreateTaskAndValidation(t *testing.T) {
 	}
 
 	sendKey(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("買い物")})
+	sendKey(m, tea.KeyMsg{Type: tea.KeySpace})
+	sendKey(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("メモ")})
 	sendKey(m, tea.KeyMsg{Type: tea.KeyTab})
 	sendKey(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("牛乳")})
+	sendKey(m, tea.KeyMsg{Type: tea.KeySpace})
+	sendKey(m, tea.KeyMsg{Type: tea.KeyRunes, Runes: []rune("2本")})
 	sendKey(m, tea.KeyMsg{Type: tea.KeyEnter})
 
 	if m.mode != modeList {
@@ -36,8 +40,11 @@ func TestTUI_CreateTaskAndValidation(t *testing.T) {
 	if len(m.tasks) != 1 {
 		t.Fatalf("expected 1 task, got %d", len(m.tasks))
 	}
-	if m.tasks[0].Title != "買い物" {
+	if m.tasks[0].Title != "買い物 メモ" {
 		t.Fatalf("unexpected title: %s", m.tasks[0].Title)
+	}
+	if m.tasks[0].Description != "牛乳 2本" {
+		t.Fatalf("unexpected description: %s", m.tasks[0].Description)
 	}
 	if !strings.Contains(m.message, "作成") {
 		t.Fatalf("expected success message, got %q", m.message)

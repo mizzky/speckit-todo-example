@@ -192,6 +192,9 @@ func (m *tuiModel) handleFormKey(msg tea.KeyMsg) (tea.Model, tea.Cmd) {
 	case tea.KeyBackspace, tea.KeyDelete:
 		m.applyBackspace()
 		return m, nil
+	case tea.KeySpace:
+		m.appendRunes([]rune{' '})
+		return m, nil
 	case tea.KeyEnter:
 		if m.editingField == 0 {
 			m.editingField = 1
@@ -245,13 +248,15 @@ func (m *tuiModel) saveForm() (tea.Model, tea.Cmd) {
 
 func (m *tuiModel) applyBackspace() {
 	if m.editingField == 0 {
-		if len(m.formTitle) > 0 {
-			m.formTitle = m.formTitle[:len(m.formTitle)-1]
+		titleRunes := []rune(m.formTitle)
+		if len(titleRunes) > 0 {
+			m.formTitle = string(titleRunes[:len(titleRunes)-1])
 		}
 		return
 	}
-	if len(m.formDesc) > 0 {
-		m.formDesc = m.formDesc[:len(m.formDesc)-1]
+	descRunes := []rune(m.formDesc)
+	if len(descRunes) > 0 {
+		m.formDesc = string(descRunes[:len(descRunes)-1])
 	}
 }
 

@@ -1,13 +1,4 @@
 {
-  "next_id": 1,
-  "tasks": [
-    {
-      "id": 1,
-      "title": "sample",
-      "description": "testingsample",
-      "due_date": "",
-      "completed": false,
-      "created_at": "2026-02-26T00:54:25.558438815Z"
-    }
-  ]
+  "next_id": 2,
+  "tasks": []
 }
