@@ -14,6 +14,36 @@ go run .
 go run . --mode server
 ```
 
+単一バイナリ（Go実行環境なしで実行）
+-------------------
+
+Linux/Windows向けバイナリを作成:
+
+```bash
+./scripts/build-cross.sh
+```
+
+生成物:
+
+- `dist/todo-linux-amd64`
+- `dist/todo-windows-amd64.exe`
+
+実行例（Linux）:
+
+```bash
+./dist/todo-linux-amd64
+./dist/todo-linux-amd64 --mode server
+./dist/todo-linux-amd64 --data-file ./data/todo.json
+```
+
+実行例（Windows）:
+
+```powershell
+.\dist\todo-windows-amd64.exe
+.\dist\todo-windows-amd64.exe --mode server
+.\dist\todo-windows-amd64.exe --data-file .\data\todo.json
+```
+
 主要エンドポイント（`--mode server` 時）:
 - `GET /health` — サーバ稼働確認
 - `GET /tasks` — タスク一覧取得
