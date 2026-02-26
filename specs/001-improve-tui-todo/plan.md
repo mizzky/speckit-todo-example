@@ -1,13 +1,13 @@
-# Implementation Plan: [FEATURE]
+# Implementation Plan: TUIライクTODO操作体験の改善
 
-**Branch**: `[###-feature-name]` | **Date**: [DATE] | **Spec**: [link]
-**Input**: Feature specification from `/specs/[###-feature-name]/spec.md`
+**Branch**: `001-improve-tui-todo` | **Date**: 2026-02-26 | **Spec**: `/specs/001-improve-tui-todo/spec.md`
+**Input**: Feature specification from `/specs/001-improve-tui-todo/spec.md`
 
 **Note**: This template is filled in by the `/speckit.plan` command. See `.specify/templates/plan-template.md` for the execution workflow.
 
 ## Summary
 
-[Extract from feature spec: primary requirement + technical approach from research]
+既存のTODOアプリに、キーボード中心で操作可能な対話型UIを追加する。既定起動モードは `tui` としつつ、`server` モードを明示指定することで既存の非対話インターフェースも継続利用可能にする。技術選定は Phase 0 で比較し、採用理由・代替案・推奨度を明示して合意形成可能な設計にする。
 
 ## Technical Context
 
@@ -17,28 +17,39 @@
   the iteration process.
 -->
 
-**Language/Version**: [e.g., Python 3.11, Swift 5.9, Rust 1.75 or NEEDS CLARIFICATION]  
-**Primary Dependencies**: [e.g., FastAPI, UIKit, LLVM or NEEDS CLARIFICATION]  
-**Storage**: [if applicable, e.g., PostgreSQL, CoreData, files or N/A]  
-**Testing**: [e.g., pytest, XCTest, cargo test or NEEDS CLARIFICATION]  
-**Target Platform**: [e.g., Linux server, iOS 15+, WASM or NEEDS CLARIFICATION]
-**Project Type**: [e.g., library/cli/web-service/mobile-app/compiler/desktop-app or NEEDS CLARIFICATION]  
-**Performance Goals**: [domain-specific, e.g., 1000 req/s, 10k lines/sec, 60 fps or NEEDS CLARIFICATION]  
-**Constraints**: [domain-specific, e.g., <200ms p95, <100MB memory, offline-capable or NEEDS CLARIFICATION]  
-**Scale/Scope**: [domain-specific, e.g., 10k users, 1M LOC, 50 screens or NEEDS CLARIFICATION]
+**Language/Version**: Go 1.20  
+**Primary Dependencies**: Go標準ライブラリ、`github.com/charmbracelet/bubbletea`、`github.com/charmbracelet/bubbles`、`github.com/charmbracelet/lipgloss`  
+**Storage**: メモリストア、JSONファイル永続化（既存 `--data-file` / `TODO_DATA_FILE`）  
+**Testing**: `go test`（既存ユニット/統合寄りテスト） + TUIのモデル遷移テスト追加  
+**Target Platform**: Linux端末（TTY）
+**Project Type**: 単一Goプロジェクト（HTTPサーバ + TUI CLI）  
+**Performance Goals**: キー入力から画面反映まで体感遅延100ms未満（通常操作時）  
+**Constraints**: 既存の非対話インターフェース提供維持（`server` モードで利用可能）、既存ストア契約維持、単一プロセス前提  
+**Scale/Scope**: 単一ユーザーのローカルTODO管理、タスク数は数十〜数百件規模
 
 ## Constitution Check
 
 *GATE: Must pass before Phase 0 research. Re-check after Phase 1 design.*
 
-[Gates determined based on constitution file]
+- `.specify/memory/constitution.md` はプレースホルダであり、拘束力のある原則/ゲートが未定義
+- 暫定ゲート（本計画で適用）
+  - Spec整合: `spec.md` の FR/SC/シナリオを満たすこと
+  - 後方互換: 既存の非対話インターフェースを継続提供し、ストア契約を維持すること
+  - 選定透明性: 技術追加時に理由・選択肢・推奨度を記録すること
+- 判定: PASS（明示的違反なし）
+
+### Post-Design Constitution Check
+
+- Phase 0 の選定結果を反映し、技術選定の理由・代替案・推奨度を `research.md` に記録済み
+- 設計成果物（データモデル/契約/導入手順）は後方互換要件と整合
+- 判定: PASS（追加の例外申請不要）
 
 ## Project Structure
 
 ### Documentation (this feature)
 
 ```text
-specs/[###-feature]/
+specs/001-improve-tui-todo/
 ├── plan.md              # This file (/speckit.plan command output)
 ├── research.md          # Phase 0 output (/speckit.plan command)
 ├── data-model.md        # Phase 1 output (/speckit.plan command)
@@ -48,51 +59,23 @@ specs/[###-feature]/
 ```
 
 ### Source Code (repository root)
-<!--
-  ACTION REQUIRED: Replace the placeholder tree below with the concrete layout
-  for this feature. Delete unused options and expand the chosen structure with
-  real paths (e.g., apps/admin, packages/something). The delivered plan must
-  not include Option labels.
--->
 
 ```text
-# [REMOVE IF UNUSED] Option 1: Single project (DEFAULT)
-src/
-├── models/
-├── services/
-├── cli/
-└── lib/
-
-tests/
-├── contract/
-├── integration/
-└── unit/
-
-# [REMOVE IF UNUSED] Option 2: Web application (when "frontend" + "backend" detected)
-backend/
-├── src/
-│   ├── models/
-│   ├── services/
-│   └── api/
-└── tests/
-
-frontend/
-├── src/
-│   ├── components/
-│   ├── pages/
-│   └── services/
-└── tests/
-
-# [REMOVE IF UNUSED] Option 3: Mobile + API (when "iOS/Android" detected)
-api/
-└── [same as backend above]
-
-ios/ or android/
-└── [platform-specific structure: feature modules, UI flows, platform tests]
+.
+├── main.go
+├── handlers.go
+├── store_interface.go
+├── store.go
+├── store_file.go
+├── handlers_test.go
+├── store_file_test.go
+├── docs/
+│   └── specs/
+└── specs/
+    └── 001-improve-tui-todo/
 ```
 
-**Structure Decision**: [Document the selected structure and reference the real
-directories captured above]
+**Structure Decision**: 単一Goプロジェクト構成を維持し、TUI用コードとテストをリポジトリ直下（既存ファイル群と同階層）に追加する。既存HTTP/Store実装を再利用して重複ロジックを避ける。
 
 ## Complexity Tracking
 
@@ -100,5 +83,4 @@ directories captured above]
 
 | Violation | Why Needed | Simpler Alternative Rejected Because |
 |-----------|------------|-------------------------------------|
-| [e.g., 4th project] | [current need] | [why 3 projects insufficient] |
-| [e.g., Repository pattern] | [specific problem] | [why direct DB access insufficient] |
+| None | N/A | N/A |
