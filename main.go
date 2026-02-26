@@ -3,6 +3,7 @@ package main
 import (
 	"encoding/json"
 	"flag"
+	"fmt"
 	"log"
 	"net/http"
 	"os"
@@ -20,7 +21,11 @@ type Task struct {
 
 func main() {
 	var dataFile string
+	var mode string
+	var addr string
 	flag.StringVar(&dataFile, "data-file", "", "path to JSON data file for persistence")
+	flag.StringVar(&mode, "mode", "tui", "run mode: tui or server")
+	flag.StringVar(&addr, "addr", ":8080", "server listen address (server mode only)")
 	flag.Parse()
 	if dataFile == "" {
 		dataFile = os.Getenv("TODO_DATA_FILE")
@@ -39,11 +44,22 @@ func main() {
 		log.Printf("using in-memory store (no persistence)")
 	}
 
+	switch mode {
+	case "tui":
+		if err := RunTUI(store); err != nil {
+			log.Fatal(err)
+		}
+	case "server":
+		runServer(store, addr)
+	default:
+		log.Fatal(fmt.Errorf("invalid mode %q: use tui or server", mode))
+	}
+}
+
+func runServer(store StoreInterface, addr string) {
 	mux := http.NewServeMux()
 	RegisterHandlers(mux, store)
 	mux.HandleFunc("/health", healthHandler)
-
-	addr := ":8080"
 	log.Printf("starting server on %s", addr)
 	log.Fatal(http.ListenAndServe(addr, mux))
 }

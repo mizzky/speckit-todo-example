@@ -1,14 +1,20 @@
-# TODO アプリ (Go, メモリ保持)
+# TODO アプリ (Go, TUI + サーバ)
 
-最小構成の TODO サーバ（メモリ保持、Go標準ライブラリのみ）。
+キーボード中心で操作できるTUIと、非対話のHTTPサーバモードを備えたTODOアプリ。
 
-実行:
+実行（既定: TUI）:
 
 ```bash
 go run .
 ```
 
-主要エンドポイント:
+サーバモードで実行:
+
+```bash
+go run . --mode server
+```
+
+主要エンドポイント（`--mode server` 時）:
 - `GET /health` — サーバ稼働確認
 - `GET /tasks` — タスク一覧取得
 - `POST /tasks` — タスク作成
@@ -81,13 +87,13 @@ curl -sS -X DELETE http://localhost:8080/tasks/1
 永続化 (data-file)
 -------------------
 
-このサーバは JSON ファイルを用いた永続化をサポートします。起動時に `--data-file` フラグでファイルパスを指定するか、環境変数 `TODO_DATA_FILE` を設定してください。指定がない場合はメモリ内ストアを使用し、再起動でデータは失われます。
+このアプリは JSON ファイルを用いた永続化をサポートします。起動時に `--data-file` フラグでファイルパスを指定するか、環境変数 `TODO_DATA_FILE` を設定してください。指定がない場合はメモリ内ストアを使用し、再起動でデータは失われます。
 
 例:
 
 ```bash
 # フラグで指定
-go run . --data-file ./data/todo.json
+go run . --mode tui --data-file ./data/todo.json
 
 # 環境変数で指定
 export TODO_DATA_FILE=./data/todo.json
