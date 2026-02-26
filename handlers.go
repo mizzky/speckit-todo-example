@@ -74,7 +74,7 @@ func RegisterHandlers(mux *http.ServeMux, s StoreInterface) {
 				http.Error(w, "bad request", http.StatusBadRequest)
 				return
 			}
-			if strings.TrimSpace(in.Title) == "" {
+			if !isValidTitle(in.Title) {
 				http.Error(w, "title required", http.StatusBadRequest)
 				return
 			}
@@ -129,7 +129,7 @@ func handleCreateTask(w http.ResponseWriter, r *http.Request, s StoreInterface) 
 		http.Error(w, "bad request", http.StatusBadRequest)
 		return
 	}
-	if strings.TrimSpace(in.Title) == "" {
+	if !isValidTitle(in.Title) {
 		http.Error(w, "title required", http.StatusBadRequest)
 		return
 	}
